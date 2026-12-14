@@ -1,4 +1,4 @@
-"""Render a 3D "site activity" skyline of GitHub contributions (black and yellow theme).
+"""Render a 3D "site activity" skyline of GitHub contributions (futuristic HUD theme).
 
 Run in GitHub Actions with GITHUB_TOKEN set, or locally with --data days.json
 (a list of [date, count] pairs) to preview.
@@ -8,8 +8,8 @@ import json, math, os, sys, urllib.request, datetime as dt
 LOGIN = os.environ.get("LOGIN", "kingsneverdie17")
 OUT = os.environ.get("OUT", "assets/activity.svg")
 
-Y, K, K2, WH, G = "#ffd400", "#0b0b0b", "#161616", "#f4f1e6", "#8a8a80"
-HEAVY = "Impact,'Anton','Oswald','Arial Black','Arial Narrow',sans-serif"
+Y, K, K2, WH, G = "#22e3ff", "#05070d", "#0a1020", "#e6f1ff", "#7184a8"
+HEAVY = "'Orbitron','Eurostile','Michroma','Segoe UI',Arial,sans-serif"
 MONO = "'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace"
 
 
@@ -79,9 +79,10 @@ def render(days):
            "@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
            ".bl{animation:bl 1.2s steps(1) infinite}@keyframes bl{50%{opacity:.15}}</style>",
            f'<rect width="{W}" height="{H}" fill="{K}"/>',
-           f'<rect width="{W}" height="44" fill="{Y}"/>',
-           f'<text x="40" y="28" font-family="{HEAVY}" font-size="22" letter-spacing="2" fill="{K}">SITE ACTIVITY</text>',
-           f'<text x="810" y="28" text-anchor="end" font-family="{MONO}" font-size="12" font-weight="700" fill="{K}">EVERY COMMIT IS A FLOOR</text>']
+           f'<circle cx="44" cy="34" r="3.5" fill="{Y}"/>',
+           f'<text x="56" y="38" font-family="{MONO}" font-size="12" fill="{Y}" letter-spacing="2.5" font-weight="700">COMMIT SKYLINE</text>',
+           f'<text x="810" y="38" text-anchor="end" font-family="{MONO}" font-size="11" fill="{G}" letter-spacing="2">12 MONTHS · EVERY COMMIT IS A FLOOR</text>',
+           f'<path d="M40 52H810" stroke="{Y}" stroke-opacity=".25"/>']
 
     g = (1 - cell) / 2
     top_light = None
@@ -89,11 +90,11 @@ def render(days):
         a, b = w + g, d + g
         p0, p1, p2, p3 = (a, b), (a + cell, b), (a + cell, b + cell), (a, b + cell)
         if c == 0:
-            out.append(poly([pt(*p) for p in (p0, p1, p2, p3)], "#1c1c1a", f' stroke="#262622" stroke-width=".6"'))
+            out.append(poly([pt(*p) for p in (p0, p1, p2, p3)], "#0d1528", f' stroke="#16213d" stroke-width=".6"'))
             continue
         t = math.sqrt(c / mx)
         h = 5 + t * maxh
-        top = mix("#7a6200", Y, t)
+        top = mix("#06121f", Y, t)
         front, right = shade(top, .72), shade(top, .52)
         faces = [
             poly([pt(*p1), pt(*p2), pt(*p2, h), pt(*p1, h)], right),
@@ -105,7 +106,7 @@ def render(days):
             top_light = pt(a + cell / 2, b + cell / 2, h + 7)
     if top_light:
         out.append(f'<line x1="{top_light[0]:.1f}" y1="{top_light[1] + 7:.1f}" x2="{top_light[0]:.1f}" y2="{top_light[1]:.1f}" stroke="{Y}" stroke-width="1.4"/>'
-                   f'<circle cx="{top_light[0]:.1f}" cy="{top_light[1]:.1f}" r="3.2" fill="#ff3b30" class="bl"/>')
+                   f'<circle cx="{top_light[0]:.1f}" cy="{top_light[1]:.1f}" r="3.2" fill="#ff4d6d" class="bl"/>')
 
     # month labels along the front edge
     seen = set()
